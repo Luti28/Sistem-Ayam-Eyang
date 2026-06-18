@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitchen Display — Ayam Eyang</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #131313;
+    --surface2: #1a1a1a;
+    --surface3: #222;
+    --border: #2a2a2a;
+    --accent: #e05a1e;
+    --accent-dim: rgba(224,90,30,0.15);
+    --text: #f0ece6;
+    --text-dim: #888;
+    --text-muted: #444;
+    --status-baru: #e05a1e;
+    --status-proses: #f39c12;
+    --status-siap: #2ecc71;
+    --status-selesai: #555;
+    --prio-urgent: #e74c3c;
+    --prio-normal: #888;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .brand-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .brand-name span { color: var(--accent); }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .live-dot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--status-siap);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .stat-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .stat-badge strong { color: var(--text); }
+  .clock { font-size: 13px; color: var(--text-dim); }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .toolbar-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .filter-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .filter-chip.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .filter-chip.baru { --hl: var(--status-baru); }
+  .filter-chip.proses { --hl: var(--status-proses); }
+  .filter-chip.siap { --hl: var(--status-siap); }
+  .filter-chip.baru.active { border-color: var(--status-baru); background: rgba(224,90,30,0.1); color: var(--status-baru); }
+  .filter-chip.proses.active { border-color: var(--status-proses); background: rgba(243,156,18,0.1); color: var(--status-proses); }
+  .filter-chip.siap.active { border-color: var(--status-siap); background: rgba(46,204,113,0.1); color: var(--status-siap); }
+
+  .divider-v { width: 1px; height: 20px; background: var(--border); }
+
+  .sort-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    cursor: pointer;
+  }
+  .sort-select:focus { border-color: var(--accent); }
+
+  .btn-clear-done {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+  }
+  .btn-clear-done:hover { border-color: var(--prio-urgent); color: var(--prio-urgent); }
+
+  /* COLUMNS */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+  .column {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: calc(100vh - 112px);
+  }
+  .column:last-child { border-right: none; }
+  .col-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: var(--surface);
+  }
+  .col-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .col-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .col-count {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1px 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .col-cards {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .col-cards::-webkit-scrollbar { width: 3px; }
+  .col-cards::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .col-empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* ORDER CARD */
+  .order-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .order-card:hover { transform: translateY(-1px); }
+  .order-card.urgent { border-color: var(--prio-urgent); }
+  .order-card.urgent .card-head { background: rgba(231,76,60,0.08); }
+
+  .card-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-order-no {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .card-table {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .card-customer { font-size: 11px; color: var(--text-dim); flex: 1; }
+  .prio-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .prio-badge.urgent {
+    background: rgba(231,76,60,0.15);
+    color: var(--prio-urgent);
+    border: 1px solid rgba(231,76,60,0.3);
+  }
+  .prio-badge.normal {
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .card-body { padding: 12px 14px; }
+  .card-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .card-item:last-child { border-bottom: none; }
+  .item-emoji { font-size: 16px; flex-shrink: 0; line-height: 1.4; }
+  .item-detail { flex: 1; }
+  .item-name-qty { display: flex; justify-content: space-between; align-items: center; }
+  .item-n { font-weight: 500; }
+  .item-q {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 7px;
+    flex-shrink: 0;
+  }
+  .item-note {
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  .card-foot {
+    padding: 8px 14px 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-elapsed {
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .elapsed-num { font-weight: 700; }
+  .elapsed-warn { color: var(--prio-urgent) !important; }
+
+  .card-actions { display: flex; gap: 6px; }
+  .btn-action {
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-dim);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-action:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-next {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-next:hover { background: #f06a2a; border-color: #f06a2a; color: #fff; }
+  .btn-done { background: rgba(46,204,113,0.1); border-color: rgba(46,204,113,0.3); color: #2ecc71; }
+  .btn-done:hover { background: #2ecc71; color: #111; border-color: #2ecc71; }
+
+  /* TOASTER */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 200;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* SINGLE COLUMN VIEW (filter active) */
+  .columns.single { grid-template-columns: 1fr; }
+  .columns.two-col { grid-template-columns: 1fr 1fr; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🔥</div>
+    <div class="brand-name">Ayam <span>Eyang</span></div>
+    <div style="font-size:11px;color:var(--text-muted);margin-left:4px;">— Kitchen Display</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-dot"><div class="dot"></div> Live</div>
+    <div class="stat-badge">Antrian: <strong id="queueCount">0</strong></div>
+    <div class="stat-badge">Proses: <strong id="processCount">0</strong></div>
+    <div class="stat-badge">Siap: <strong id="readyCount">0</strong></div>
+    <div class="clock" id="clock">—</div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span class="toolbar-label">Filter:</span>
+    <button class="filter-chip active" onclick="setStatusFilter('semua', this)">Semua</button>
+    <button class="filter-chip baru" onclick="setStatusFilter('baru', this)">🔴 Baru</button>
+    <button class="filter-chip proses" onclick="setStatusFilter('proses', this)">🟡 Diproses</button>
+    <button class="filter-chip siap" onclick="setStatusFilter('siap', this)">🟢 Siap</button>
+  </div>
+  <div class="divider-v"></div>
+  <div class="toolbar-group">
+    <span class="toolbar-label">Urutan:</span>
+    <select class="sort-select" id="sortSelect" onchange="renderOrders()">
+      <option value="waktu">Waktu Masuk</option>
+      <option value="meja">No. Meja</option>
+      <option value="prioritas">Prioritas</option>
+    </select>
+  </div>
+  <div class="toolbar-group">
+    <span class="toolbar-label">Tampilan:</span>
+    <select class="sort-select" id="viewSelect" onchange="applyView()">
+      <option value="3col">3 Kolom (Status)</option>
+      <option value="list">Semua Item</option>
+    </select>
+  </div>
+  <button class="btn-clear-done" onclick="clearCompleted()">🗑 Hapus Selesai</button>
+</div>
+
+<!-- COLUMNS (3-col status view) -->
+<div class="columns" id="columnsView">
+  <div class="column" id="col-baru">
+    <div class="col-head">
+      <div class="col-title">
+        <div class="col-dot" style="background:var(--status-baru)"></div>
+        Baru
+      </div>
+      <div class="col-count" id="count-baru">0</div>
+    </div>
+    <div class="col-cards" id="cards-baru"></div>
+  </div>
+  <div class="column" id="col-proses">
+    <div class="col-head">
+      <div class="col-title">
+        <div class="col-dot" style="background:var(--status-proses)"></div>
+        Diproses
+      </div>
+      <div class="col-count" id="count-proses">0</div>
+    </div>
+    <div class="col-cards" id="cards-proses"></div>
+  </div>
+  <div class="column" id="col-siap">
+    <div class="col-head">
+      <div class="col-title">
+        <div class="col-dot" style="background:var(--status-siap)"></div>
+        Siap Saji
+      </div>
+      <div class="col-count" id="count-siap">0</div>
+    </div>
+    <div class="col-cards" id="cards-siap"></div>
+  </div>
+</div>
+
+<!-- LIST VIEW (hidden by default) -->
+<div style="display:none;padding:16px 20px;flex:1;overflow-y:auto" id="listView"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+let orders = [];
+let statusFilter = 'semua';
+let lastUpdate = 0;
+let elapsedTimer;
+
+// ===== INIT =====
+loadOrders();
+setInterval(pollOrders, 1500);
+setInterval(updateElapsed, 10000);
+updateClock();
+setInterval(updateClock, 1000);
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+// ===== POLLING =====
+function pollOrders() {
+  const ts = parseInt(localStorage.getItem('ae_last_update') || '0');
+  if (ts !== lastUpdate) {
+    lastUpdate = ts;
+    loadOrders();
+    showToast('🔔 Pesanan baru masuk!');
+  }
+}
+
+function loadOrders() {
+  orders = JSON.parse(localStorage.getItem('ae_orders') || '[]');
+  renderOrders();
+  updateStats();
+}
+
+function saveOrders() {
+  localStorage.setItem('ae_orders', JSON.stringify(orders));
+  localStorage.setItem('ae_last_update', Date.now());
+}
+
+// ===== STATS =====
+function updateStats() {
+  const baru = orders.filter(o => o.status === 'baru').length;
+  const proses = orders.filter(o => o.status === 'proses').length;
+  const siap = orders.filter(o => o.status === 'siap').length;
+  document.getElementById('queueCount').textContent = baru;
+  document.getElementById('processCount').textContent = proses;
+  document.getElementById('readyCount').textContent = siap;
+}
+
+// ===== FILTER & SORT =====
+function setStatusFilter(f, el) {
+  statusFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderOrders();
+}
+
+function getSortedOrders(list) {
+  const sort = document.getElementById('sortSelect').value;
+  return [...list].sort((a, b) => {
+    if (sort === 'meja') return parseInt(a.table) - parseInt(b.table);
+    if (sort === 'prioritas') {
+      if (a.priority === 'urgent' && b.priority !== 'urgent') return -1;
+      if (b.priority === 'urgent' && a.priority !== 'urgent') return 1;
+      return new Date(a.createdAt) - new Date(b.createdAt);
+    }
+    return new Date(a.createdAt) - new Date(b.createdAt);
+  });
+}
+
+// ===== RENDER =====
+function renderOrders() {
+  const viewMode = document.getElementById('viewSelect').value;
+  if (viewMode === 'list') {
+    renderListView();
+    return;
+  }
+  renderColumnView();
+}
+
+function renderColumnView() {
+  const statuses = ['baru', 'proses', 'siap'];
+  statuses.forEach(s => {
+    let filtered = orders.filter(o => o.status === s);
+    if (statusFilter !== 'semua' && statusFilter !== s) {
+      document.getElementById(`cards-${s}`).innerHTML = '<div class="col-empty">—</div>';
+      document.getElementById(`count-${s}`).textContent = 0;
+      return;
+    }
+    filtered = getSortedOrders(filtered);
+    document.getElementById(`count-${s}`).textContent = filtered.length;
+    const container = document.getElementById(`cards-${s}`);
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="col-empty">Tidak ada pesanan</div>';
+      return;
+    }
+    container.innerHTML = filtered.map(o => buildCard(o)).join('');
+  });
+}
+
+function renderListView() {
+  let filtered = orders.filter(o => o.status !== 'selesai');
+  if (statusFilter !== 'semua') filtered = filtered.filter(o => o.status === statusFilter);
+  filtered = getSortedOrders(filtered);
+  const el = document.getElementById('listView');
+  el.style.display = 'block';
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="col-empty">Tidak ada pesanan aktif</div>';
+    return;
+  }
+  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;">
+    ${filtered.map(o => buildCard(o)).join('')}
+  </div>`;
+  document.getElementById('columnsView').style.display = 'none';
+}
+
+function applyView() {
+  const mode = document.getElementById('viewSelect').value;
+  if (mode === '3col') {
+    document.getElementById('columnsView').style.display = 'grid';
+    document.getElementById('listView').style.display = 'none';
+  }
+  renderOrders();
+}
+
+function buildCard(o) {
+  const elapsed = getElapsed(o.createdAt);
+  const isUrgent = o.priority === 'urgent';
+  const isWarn = elapsed.mins >= 10;
+
+  const statusColors = { baru: 'var(--status-baru)', proses: 'var(--status-proses)', siap: 'var(--status-siap)' };
+  const statusLabels = { baru: '🔴 Baru', proses: '🟡 Proses', siap: '🟢 Siap' };
+
+  let nextBtn = '';
+  if (o.status === 'baru') {
+    nextBtn = `<button class="btn-action btn-next" onclick="advanceStatus('${o.id}')">▶ Proses</button>`;
+  } else if (o.status === 'proses') {
+    nextBtn = `<button class="btn-action btn-next" onclick="advanceStatus('${o.id}')">✓ Siap</button>`;
+  } else if (o.status === 'siap') {
+    nextBtn = `<button class="btn-action btn-done" onclick="completeOrder('${o.id}')">✅ Selesai</button>`;
+  }
+
+  return `
+    <div class="order-card ${isUrgent ? 'urgent' : ''}" id="card-${o.id}">
+      <div class="card-head">
+        <div class="card-order-no">#${o.id}</div>
+        <div class="card-table">Meja ${o.table}</div>
+        ${o.customer ? `<div class="card-customer">${o.customer}</div>` : '<div class="card-customer"></div>'}
+        <div class="prio-badge ${isUrgent ? 'urgent' : 'normal'}" onclick="togglePriority('${o.id}')" title="Klik untuk ubah prioritas">
+          ${isUrgent ? '🔴 URGENT' : '⬜ Normal'}
+        </div>
+      </div>
+      <div class="card-body">
+        ${o.items.map(i => `
+          <div class="card-item">
+            <div class="item-emoji">${i.emoji}</div>
+            <div class="item-detail">
+              <div class="item-name-qty">
+                <span class="item-n">${i.name}</span>
+                <span class="item-q">×${i.qty}</span>
+              </div>
+              ${i.note ? `<div class="item-note">📝 ${i.note}</div>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="card-foot">
+        <div class="card-elapsed ${isWarn ? 'elapsed-warn' : ''}">
+          ⏱ <span class="elapsed-num">${elapsed.label}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn-action" onclick="togglePriority('${o.id}')" title="Toggle Prioritas">
+            ${isUrgent ? '⬇ Normal' : '⬆ Urgent'}
+          </button>
+          ${nextBtn}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== ACTIONS =====
+function advanceStatus(id) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+  const next = { baru: 'proses', proses: 'siap' };
+  if (next[order.status]) {
+    order.status = next[order.status];
+    order.updatedAt = new Date().toISOString();
+    saveOrders();
+    renderOrders();
+    updateStats();
+    const labels = { proses: '🟡 Mulai diproses', siap: '🟢 Siap saji!' };
+    showToast(`Order #${id} — ${labels[order.status]}`);
+  }
+}
+
+function completeOrder(id) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+  order.status = 'selesai';
+  order.updatedAt = new Date().toISOString();
+  saveOrders();
+  renderOrders();
+  updateStats();
+  showToast(`✅ Order #${id} selesai!`);
+}
+
+function togglePriority(id) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+  order.priority = order.priority === 'urgent' ? 'normal' : 'urgent';
+  saveOrders();
+  renderOrders();
+}
+
+function clearCompleted() {
+  const before = orders.length;
+  orders = orders.filter(o => o.status !== 'selesai');
+  if (orders.length < before) {
+    saveOrders();
+    renderOrders();
+    updateStats();
+    showToast(`🗑 ${before - orders.length} pesanan selesai dihapus`);
+  } else {
+    showToast('Tidak ada pesanan selesai untuk dihapus');
+  }
+}
+
+// ===== ELAPSED =====
+function getElapsed(createdAt) {
+  const diff = Math.floor((Date.now() - new Date(createdAt)) / 1000);
+  if (diff < 60) return { mins: 0, label: `${diff}d` };
+  const mins = Math.floor(diff / 60);
+  if (mins < 60) return { mins, label: `${mins}m` };
+  return { mins: 60, label: `${Math.floor(mins/60)}j ${mins%60}m` };
+}
+
+function updateElapsed() {
+  renderOrders();
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>

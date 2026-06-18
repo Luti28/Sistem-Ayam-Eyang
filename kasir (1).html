@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir — Ayam Eyang</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --surface3: #272727;
+    --border: #2e2e2e;
+    --accent: #e05a1e;
+    --accent-dim: rgba(224,90,30,0.15);
+    --accent-hover: #f06a2a;
+    --text: #f0ece6;
+    --text-dim: #888;
+    --text-muted: #555;
+    --green: #2ecc71;
+    --green-dim: rgba(46,204,113,0.12);
+    --red: #e74c3c;
+    --yellow: #f39c12;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .brand-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .brand-name span { color: var(--accent); }
+  .topbar-info {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .topbar-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .topbar-badge strong { color: var(--text); }
+  .btn-kitchen {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .btn-kitchen:hover { background: var(--accent); color: #fff; }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+    height: calc(100vh - 56px);
+  }
+
+  /* LEFT: MENU */
+  .panel-menu {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+    height: 100%;
+  }
+  .panel-head {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .search-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  .filter-bar {
+    padding: 10px 20px;
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    padding: 16px 20px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .menu-grid::-webkit-scrollbar { width: 4px; }
+  .menu-grid::-webkit-scrollbar-track { background: transparent; }
+  .menu-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .menu-card:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateY(-1px);
+  }
+  .menu-card.unavailable {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .menu-emoji { font-size: 28px; margin-bottom: 8px; display: block; }
+  .menu-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    line-height: 1.3;
+  }
+  .menu-card-cat {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .menu-card-price {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .menu-card-add {
+    float: right;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    width: 24px; height: 24px;
+    font-size: 16px;
+    line-height: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+    padding: 0;
+  }
+  .menu-card-add:hover { background: var(--accent-hover); }
+
+  /* RIGHT: ORDER PANEL */
+  .panel-order {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+    height: 100%;
+  }
+  .order-head {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .order-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .order-no { font-size: 11px; color: var(--text-muted); }
+  .btn-clear {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .field-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .field-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  .field-input:focus { border-color: var(--accent); }
+
+  .order-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 20px;
+  }
+  .order-items::-webkit-scrollbar { width: 3px; }
+  .order-items::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .order-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+  .order-empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .order-empty p { font-size: 13px; }
+
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .order-item:last-child { border-bottom: none; }
+  .item-emoji { font-size: 22px; flex-shrink: 0; }
+  .item-info { flex: 1; min-width: 0; }
+  .item-name {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-price { font-size: 12px; color: var(--text-dim); }
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .qty-btn {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    padding: 0;
+  }
+  .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .qty-val { font-size: 13px; font-weight: 600; min-width: 20px; text-align: center; }
+  .item-subtotal { font-size: 13px; font-weight: 600; min-width: 70px; text-align: right; flex-shrink: 0; }
+
+  /* NOTES PER ITEM */
+  .item-note-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-dim);
+    font-size: 11px;
+    padding: 4px 8px;
+    margin-top: 4px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .item-note-input:focus { border-color: var(--accent); color: var(--text); }
+  .item-note-input::placeholder { color: var(--text-muted); }
+
+  /* SUMMARY */
+  .order-summary {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .summary-row .label { color: var(--text-dim); }
+  .summary-row.total {
+    border-top: 1px solid var(--border);
+    margin-top: 10px;
+    padding-top: 10px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .summary-row.total .label { color: var(--text); }
+  .summary-row.total .val { color: var(--accent); font-size: 18px; }
+
+  /* DISKON/PAJAK */
+  .discount-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .discount-field { position: relative; }
+  .discount-field .field-input { padding-right: 28px; }
+  .discount-field .suffix {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--text-muted);
+  }
+
+  /* PAYMENT SECTION */
+  .payment-section {
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .payment-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .payment-methods {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .pay-method {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: var(--radius-sm);
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .pay-method.active, .pay-method:hover {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .pay-cash-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .change-display {
+    background: var(--green-dim);
+    border: 1px solid rgba(46,204,113,0.3);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .change-display .cl { font-size: 12px; color: var(--green); }
+  .change-display .cv { font-size: 15px; font-weight: 700; color: var(--green); }
+  .change-display.minus { background: rgba(231,76,60,0.1); border-color: rgba(231,76,60,0.3); }
+  .change-display.minus .cl, .change-display.minus .cv { color: var(--red); }
+
+  .btn-order {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-order:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-order:active { transform: translateY(0); }
+  .btn-order:disabled { background: var(--surface3); color: var(--text-muted); cursor: not-allowed; transform: none; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 420px;
+    max-width: 95vw;
+    position: relative;
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .modal-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; }
+
+  /* STRUK */
+  .struk {
+    background: #fff;
+    color: #111;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    padding: 20px;
+    border-radius: 8px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .struk-center { text-align: center; }
+  .struk-divider { border-top: 1px dashed #aaa; margin: 8px 0; }
+  .struk-row { display: flex; justify-content: space-between; }
+
+  .modal-btn-row { display: flex; gap: 8px; }
+  .btn-modal-print {
+    flex: 1;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-modal-print:hover { background: var(--accent-hover); }
+  .btn-modal-close {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 200;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media print {
+    body * { display: none !important; }
+    .struk { display: block !important; color: #000 !important; background: #fff !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-icon">🔥</div>
+    <div class="brand-name">Ayam <span>Eyang</span></div>
+    <div style="font-size:11px;color:var(--text-muted);margin-left:4px;">— Kasir</div>
+  </div>
+  <div class="topbar-info">
+    <div class="topbar-badge" id="orderCountBadge">Antrian: <strong>0</strong></div>
+    <div class="topbar-badge" id="clockBadge">—</div>
+    <a href="kitchen.html" target="_blank" class="btn-kitchen">🖥 Kitchen Display</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: MENU -->
+  <div class="panel-menu">
+    <div class="panel-head">
+      <span class="panel-title">Menu</span>
+      <input class="search-input" type="text" placeholder="Cari menu..." id="searchInput" oninput="filterMenu()">
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('semua', this)">Semua</button>
+      <button class="filter-btn" onclick="setFilter('ayam', this)">🍗 Ayam</button>
+      <button class="filter-btn" onclick="setFilter('minuman', this)">🥤 Minuman</button>
+      <button class="filter-btn" onclick="setFilter('tambahan', this)">🍚 Tambahan</button>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <!-- RIGHT: ORDER -->
+  <div class="panel-order">
+    <div class="order-head">
+      <div class="order-head-row">
+        <div>
+          <div class="order-no" id="orderNo">Order #001</div>
+          <div style="font-size:15px;font-weight:700;margin-top:2px;">Detail Pesanan</div>
+        </div>
+        <button class="btn-clear" onclick="clearOrder()">Bersihkan</button>
+      </div>
+      <div class="table-row">
+        <div>
+          <div class="field-label">No. Meja</div>
+          <input class="field-input" type="number" id="tableNo" placeholder="1" min="1" max="50">
+        </div>
+        <div>
+          <div class="field-label">Nama Pelanggan</div>
+          <input class="field-input" type="text" id="custName" placeholder="Opsional">
+        </div>
+      </div>
+    </div>
+
+    <div class="order-items" id="orderItems">
+      <div class="order-empty" id="emptyState">
+        <div class="order-empty-icon">🛒</div>
+        <p>Belum ada item.<br>Pilih menu di sebelah kiri.</p>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="order-summary">
+      <div class="discount-row">
+        <div class="discount-field">
+          <div class="field-label">Diskon (%)</div>
+          <input class="field-input" type="number" id="discountPct" placeholder="0" min="0" max="100" oninput="recalc()">
+          <span class="suffix">%</span>
+        </div>
+        <div class="discount-field">
+          <div class="field-label">Pajak (%)</div>
+          <input class="field-input" type="number" id="taxPct" placeholder="0" min="0" max="100" oninput="recalc()">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="summary-row"><span class="label">Subtotal</span><span id="subtotalVal">Rp 0</span></div>
+      <div class="summary-row"><span class="label">Diskon</span><span id="discountVal" style="color:var(--green)">- Rp 0</span></div>
+      <div class="summary-row"><span class="label">Pajak</span><span id="taxVal">+ Rp 0</span></div>
+      <div class="summary-row total"><span class="label">Total</span><span class="val" id="totalVal">Rp 0</span></div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="payment-section">
+      <div class="payment-label">Metode Pembayaran</div>
+      <div class="payment-methods">
+        <div class="pay-method active" onclick="setPayMethod('Tunai', this)">💵 Tunai</div>
+        <div class="pay-method" onclick="setPayMethod('QRIS', this)">📱 QRIS</div>
+        <div class="pay-method" onclick="setPayMethod('Transfer', this)">🏦 Transfer</div>
+      </div>
+      <div id="cashSection">
+        <div class="pay-cash-row">
+          <div>
+            <div class="field-label">Bayar</div>
+            <input class="field-input" type="number" id="cashInput" placeholder="0" oninput="recalcChange()">
+          </div>
+          <div>
+            <div class="field-label">Quick Input</div>
+            <select class="field-input" id="quickCash" onchange="applyQuick()">
+              <option value="">Pilih...</option>
+              <option value="10000">Rp 10.000</option>
+              <option value="20000">Rp 20.000</option>
+              <option value="50000">Rp 50.000</option>
+              <option value="100000">Rp 100.000</option>
+              <option value="exact">Uang Pas</option>
+            </select>
+          </div>
+        </div>
+        <div class="change-display" id="changeDisplay">
+          <span class="cl">Kembalian</span>
+          <span class="cv" id="changeVal">Rp 0</span>
+        </div>
+      </div>
+      <button class="btn-order" id="btnOrder" onclick="submitOrder()" disabled>Proses Pesanan →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">✅ Pesanan Berhasil!</div>
+    <div class="modal-sub" id="modalSub">Order dikirim ke Kitchen Display</div>
+    <div class="struk" id="strutContent"></div>
+    <div class="modal-btn-row">
+      <button class="btn-modal-print" onclick="printStruk()">🖨 Cetak Struk</button>
+      <button class="btn-modal-close" onclick="closeModal()">Pesanan Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA MENU =====
+const MENU = [
+  { id: 1, name: 'Ayam Bakar', cat: 'ayam', price: 25000, emoji: '🍗', desc: 'Bumbu kecap khas Eyang, dibakar sempurna' },
+  { id: 2, name: 'Ayam Goreng', cat: 'ayam', price: 22000, emoji: '🍳', desc: 'Renyah di luar, empuk di dalam, bumbu gurih' },
+  { id: 3, name: 'Ayam Geprek', cat: 'ayam', price: 23000, emoji: '🌶', desc: 'Crispy digeprek, sambal lada pedas ketagihan' },
+  { id: 4, name: 'Es Teh Manis', cat: 'minuman', price: 5000, emoji: '🍵', desc: 'Teh manis segar dingin, pelengkap sempurna' },
+  { id: 5, name: 'Es Jeruk', cat: 'minuman', price: 6000, emoji: '🍊', desc: 'Jeruk peras segar, dingin menyegarkan' },
+  { id: 6, name: 'Air Mineral', cat: 'minuman', price: 4000, emoji: '💧', desc: 'Air mineral botol dingin' },
+  { id: 7, name: 'Nasi Putih', cat: 'tambahan', price: 3000, emoji: '🍚', desc: 'Nasi putih pulen hangat' },
+  { id: 8, name: 'Tempe Goreng', cat: 'tambahan', price: 5000, emoji: '🟫', desc: 'Tempe goreng renyah gurih' },
+  { id: 9, name: 'Tahu Goreng', cat: 'tambahan', price: 4000, emoji: '🟡', desc: 'Tahu goreng crispy lembut' },
+  { id: 10, name: 'Sambal Extra', cat: 'tambahan', price: 2000, emoji: '🌶', desc: 'Sambal lada pedas ekstra' },
+];
+
+// ===== STATE =====
+let cart = [];
+let orderCounter = getOrderCounter();
+let payMethod = 'Tunai';
+let currentFilter = 'semua';
+let totalAmount = 0;
+
+function getOrderCounter() {
+  return parseInt(localStorage.getItem('ae_order_counter') || '0') + 1;
+}
+
+// ===== INIT =====
+function init() {
+  try {
+    renderMenu();
+    updateClock();
+    setInterval(updateClock, 1000);
+    updateOrderCount();
+  } catch(e) {
+    console.error('Init error:', e);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockBadge').textContent =
+    now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+
+function updateOrderCount() {
+  const orders = JSON.parse(localStorage.getItem('ae_orders') || '[]');
+  const active = orders.filter(o => o.status !== 'selesai').length;
+  document.getElementById('orderCountBadge').innerHTML = `Antrian: <strong>${active}</strong>`;
+}
+
+// ===== MENU =====
+function renderMenu() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const grid = document.getElementById('menuGrid');
+  const filtered = MENU.filter(m =>
+    (currentFilter === 'semua' || m.cat === currentFilter) &&
+    (m.name.toLowerCase().includes(search) || m.cat.includes(search))
+  );
+  grid.innerHTML = filtered.map(m => `
+    <div class="menu-card" onclick="addItem(${m.id})">
+      <span class="menu-emoji">${m.emoji}</span>
+      <div class="menu-card-name">${m.name}</div>
+      <div class="menu-card-cat">${m.cat}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="menu-card-price">${fmt(m.price)}</div>
+        <button class="menu-card-add" onclick="event.stopPropagation();addItem(${m.id})">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderMenu();
+}
+
+function filterMenu() { renderMenu(); }
+
+// ===== CART =====
+function addItem(id) {
+  const menu = MENU.find(m => m.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ ...menu, qty: 1, note: '' });
+  }
+  renderCart();
+  showToast(`+ ${menu.emoji} ${menu.name}`);
+}
+
+function changeQty(id, delta) {
+  const idx = cart.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+}
+
+function setNote(id, val) {
+  const item = cart.find(c => c.id === id);
+  if (item) item.note = val;
+}
+
+function clearOrder() {
+  cart = [];
+  document.getElementById('tableNo').value = '';
+  document.getElementById('custName').value = '';
+  document.getElementById('discountPct').value = '';
+  document.getElementById('taxPct').value = '';
+  document.getElementById('cashInput').value = '';
+  renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById('orderItems');
+  const empty = document.getElementById('emptyState');
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="order-empty" id="emptyState">
+      <div class="order-empty-icon">🛒</div>
+      <p>Belum ada item.<br>Pilih menu di sebelah kiri.</p>
+    </div>`;
+    recalc();
+    return;
+  }
+  container.innerHTML = cart.map(item => `
+    <div class="order-item">
+      <div class="item-emoji">${item.emoji}</div>
+      <div class="item-info">
+        <div class="item-name">${item.name}</div>
+        <div class="item-price">${fmt(item.price)} / pcs</div>
+        <input class="item-note-input" type="text" placeholder="Catatan item..." value="${item.note}"
+          onchange="setNote(${item.id}, this.value)" oninput="setNote(${item.id}, this.value)">
+      </div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+        <span class="qty-val">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+      </div>
+      <div class="item-subtotal">${fmt(item.price * item.qty)}</div>
+    </div>
+  `).join('');
+  recalc();
+}
+
+function recalc() {
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const discPct = parseFloat(document.getElementById('discountPct').value) || 0;
+  const taxPct = parseFloat(document.getElementById('taxPct').value) || 0;
+  const discount = Math.round(subtotal * discPct / 100);
+  const tax = Math.round((subtotal - discount) * taxPct / 100);
+  totalAmount = subtotal - discount + tax;
+
+  document.getElementById('subtotalVal').textContent = fmt(subtotal);
+  document.getElementById('discountVal').textContent = `- ${fmt(discount)}`;
+  document.getElementById('taxVal').textContent = `+ ${fmt(tax)}`;
+  document.getElementById('totalVal').textContent = fmt(totalAmount);
+  document.getElementById('btnOrder').disabled = cart.length === 0;
+  recalcChange();
+}
+
+function recalcChange() {
+  const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+  const change = cash - totalAmount;
+  const el = document.getElementById('changeDisplay');
+  const valEl = document.getElementById('changeVal');
+  if (change >= 0) {
+    el.className = 'change-display';
+    valEl.textContent = fmt(change);
+  } else {
+    el.className = 'change-display minus';
+    valEl.textContent = `- ${fmt(Math.abs(change))}`;
+  }
+}
+
+function applyQuick() {
+  const sel = document.getElementById('quickCash');
+  if (sel.value === 'exact') {
+    document.getElementById('cashInput').value = totalAmount;
+  } else if (sel.value) {
+    document.getElementById('cashInput').value = sel.value;
+  }
+  sel.value = '';
+  recalcChange();
+}
+
+// ===== PAYMENT METHOD =====
+function setPayMethod(method, el) {
+  payMethod = method;
+  document.querySelectorAll('.pay-method').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('cashSection').style.display = method === 'Tunai' ? 'block' : 'none';
+}
+
+// ===== SUBMIT ORDER =====
+function submitOrder() {
+  const tableNo = document.getElementById('tableNo').value || '?';
+  const custName = document.getElementById('custName').value || '';
+  const discPct = parseFloat(document.getElementById('discountPct').value) || 0;
+  const taxPct = parseFloat(document.getElementById('taxPct').value) || 0;
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const discount = Math.round(subtotal * discPct / 100);
+  const tax = Math.round((subtotal - discount) * taxPct / 100);
+  const cash = parseFloat(document.getElementById('cashInput').value) || 0;
+  const change = payMethod === 'Tunai' ? cash - totalAmount : 0;
+
+  if (payMethod === 'Tunai' && cash < totalAmount) {
+    showToast('⚠️ Uang bayar kurang dari total!');
+    return;
+  }
+
+  const orderId = String(orderCounter).padStart(3, '0');
+  const order = {
+    id: orderId,
+    table: tableNo,
+    customer: custName,
+    items: cart.map(i => ({ ...i })),
+    subtotal, discount, tax,
+    total: totalAmount,
+    payMethod,
+    cash, change,
+    discPct, taxPct,
+    status: 'baru',
+    priority: 'normal',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  // Save to localStorage for kitchen
+  const orders = JSON.parse(localStorage.getItem('ae_orders') || '[]');
+  orders.unshift(order);
+  localStorage.setItem('ae_orders', JSON.stringify(orders));
+  localStorage.setItem('ae_order_counter', orderCounter);
+  localStorage.setItem('ae_last_update', Date.now());
+
+  // Show receipt
+  showReceipt(order);
+  orderCounter++;
+  updateOrderCount();
+}
+
+function showReceipt(order) {
+  const now = new Date(order.createdAt);
+  const dateStr = now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+  const timeStr = now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+
+  let itemsHtml = order.items.map(i => `
+    <div class="struk-row">
+      <span>${i.name}${i.note ? ` (${i.note})` : ''} x${i.qty}</span>
+      <span>${fmt(i.price * i.qty)}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('strutContent').innerHTML = `
+    <div class="struk-center">
+      <strong>AYAM EYANG</strong><br>
+      <em>Lada Menggoda</em><br>
+      ${dateStr} ${timeStr}
+    </div>
+    <div class="struk-divider"></div>
+    <div class="struk-row"><span>No. Order</span><span>#${order.id}</span></div>
+    <div class="struk-row"><span>Meja</span><span>${order.table}</span></div>
+    ${order.customer ? `<div class="struk-row"><span>Pelanggan</span><span>${order.customer}</span></div>` : ''}
+    <div class="struk-divider"></div>
+    ${itemsHtml}
+    <div class="struk-divider"></div>
+    <div class="struk-row"><span>Subtotal</span><span>${fmt(order.subtotal)}</span></div>
+    ${order.discount > 0 ? `<div class="struk-row"><span>Diskon (${order.discPct}%)</span><span>- ${fmt(order.discount)}</span></div>` : ''}
+    ${order.tax > 0 ? `<div class="struk-row"><span>Pajak (${order.taxPct}%)</span><span>+ ${fmt(order.tax)}</span></div>` : ''}
+    <div class="struk-divider"></div>
+    <div class="struk-row"><strong>TOTAL</strong><strong>${fmt(order.total)}</strong></div>
+    <div class="struk-row"><span>${order.payMethod}</span><span>${order.payMethod === 'Tunai' ? fmt(order.cash) : '-'}</span></div>
+    ${order.payMethod === 'Tunai' ? `<div class="struk-row"><span>Kembalian</span><span>${fmt(order.change)}</span></div>` : ''}
+    <div class="struk-divider"></div>
+    <div class="struk-center">Terima kasih atas kunjungan Anda!<br>Selamat menikmati 🔥</div>
+  `;
+
+  document.getElementById('modalSub').textContent = `Order #${order.id} — Meja ${order.table} dikirim ke Kitchen`;
+  document.getElementById('modalOverlay').classList.add('show');
+
+  // Clear cart for next order
+  cart = [];
+  document.getElementById('tableNo').value = '';
+  document.getElementById('custName').value = '';
+  document.getElementById('discountPct').value = '';
+  document.getElementById('taxPct').value = '';
+  document.getElementById('cashInput').value = '';
+  renderCart();
+}
+
+function printStruk() {
+  const struk = document.getElementById('strutContent').innerHTML;
+  const css = 'body{font-family:"Courier New",monospace;font-size:12px;padding:16px;}.struk-center{text-align:center;}.struk-divider{border-top:1px dashed #aaa;margin:8px 0;}.struk-row{display:flex;justify-content:space-between;}';
+  const tag_b = 'b'+'o'+'d'+'y'; const tag_h = 'h'+'t'+'m'+'l'; const parts = ['<!DOCTYPE html><html><head><title>Struk Ayam Eyang<\/title><style>', css, '<\/style><\/head><'+tag_b+'>', struk, '<\/'+tag_b+'><\/'+tag_h+'>'];
+  const blob = new Blob([parts.join('')], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank', 'width=350,height=600');
+  win.focus();
+  setTimeout(function(){ win.print(); URL.revokeObjectURL(url); }, 800);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ===== HELPERS =====
+function fmt(n) {
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
